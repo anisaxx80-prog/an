@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Reading Room — Jelajah Nusantara</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0F231F;
+    --panel:#173730;
+    --panel-2:#1F433A;
+    --parchment:#F1E9D6;
+    --parchment-2:#E7DCC0;
+    --text-dark:#1C2924;
+    --gold:#C99A44;
+    --gold-light:#E3BE73;
+    --coral:#C1543D;
+    --moss:#6FA287;
+    --line: rgba(201,154,68,0.35);
+    --shadow: 0 12px 30px rgba(0,0,0,0.28);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse at 20% -10%, rgba(201,154,68,0.10), transparent 45%),
+      radial-gradient(ellipse at 100% 0%, rgba(111,162,135,0.10), transparent 40%),
+      var(--ink);
+    color:var(--parchment);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{font-family:'Fraunces', serif;}
+  .mono{font-family:'IBM Plex Mono', monospace; letter-spacing:0.02em;}
+  a{color:inherit;}
+  button{font-family:inherit; cursor:pointer;}
+  ::selection{background:var(--gold); color:var(--ink);}
+
+  .app{max-width:760px; margin:0 auto; padding:20px 18px 80px;}
+
+  /* ---------- Header ---------- */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 2px 22px;
+  }
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand-mark{
+    width:34px;height:34px;border-radius:50%;
+    background:conic-gradient(from 220deg, var(--gold), var(--moss), var(--gold));
+    display:flex;align-items:center;justify-content:center;
+    box-shadow: inset 0 0 0 2px rgba(0,0,0,0.25);
+  }
+  .brand-mark span{font-size:15px;}
+  .brand-text{line-height:1.05;}
+  .brand-text .t1{font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--gold-light); opacity:0.85;}
+  .brand-text .t2{font-family:'Fraunces',serif; font-size:19px; font-weight:600;}
+
+  .rank-pill{
+    display:flex; align-items:center; gap:8px;
+    background:var(--panel); border:1px solid var(--line);
+    padding:7px 12px 7px 8px; border-radius:999px;
+    font-size:12.5px;
+  }
+  .rank-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--gold);}
+  .rank-pill button{background:none;border:none;color:var(--parchment);opacity:0.65;font-size:12px;padding:0 0 0 6px;}
+  .rank-pill button:hover{opacity:1;}
+
+  /* ---------- Hero / XP ---------- */
+  .hero{
+    background:linear-gradient(160deg, var(--panel-2), var(--panel));
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:22px 20px;
+    margin-bottom:26px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero:before{
+    content:"";
+    position:absolute; right:-40px; top:-40px; width:180px; height:180px;
+    background:radial-gradient(circle, rgba(201,154,68,0.18), transparent 70%);
+  }
+  .hero .eyebrow{font-size:11.5px; text-transform:uppercase; letter-spacing:0.16em; color:var(--gold-light); margin-bottom:6px;}
+  .hero h1{font-size:26px; margin:0 0 4px; font-weight:600; line-height:1.15;}
+  .hero .sub{font-size:13.5px; opacity:0.75; margin-bottom:18px; max-width:46ch;}
+  .xpbar-row{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:7px;}
+  .xpbar-row .lvl{font-size:13px; font-weight:600;}
+  .xpbar-row .xpnum{font-size:12px; opacity:0.7;}
+  .xpbar{height:8px; border-radius:999px; background:rgba(0,0,0,0.28); overflow:hidden;}
+  .xpbar-fill{height:100%; background:linear-gradient(90deg, var(--gold), var(--gold-light)); border-radius:999px; transition:width .5s ease;}
+  .xpbar-next{font-size:11px; opacity:0.55; margin-top:6px;}
+
+  .stat-row{display:flex; gap:10px; margin-top:16px;}
+  .stat-chip{
+    flex:1; background:rgba(0,0,0,0.18); border-radius:12px; padding:10px 12px;
+    border:1px solid rgba(255,255,255,0.05);
+  }
+  .stat-chip .n{font-family:'IBM Plex Mono',monospace; font-size:18px; font-weight:600;}
+  .stat-chip .l{font-size:10.5px; opacity:0.6; text-transform:uppercase; letter-spacing:0.08em; margin-top:2px;}
+
+  /* ---------- Section label ---------- */
+  .section-label{
+    display:flex; align-items:center; gap:10px;
+    font-size:12px; text-transform:uppercase; letter-spacing:0.14em; color:var(--gold-light);
+    margin:30px 2px 16px;
+  }
+  .section-label:before{content:""; width:16px; height:1px; background:var(--gold-light); opacity:0.6;}
+
+  /* ---------- Trail ---------- */
+  .trail{position:relative; padding-left:2px;}
+  .trail-line{
+    position:absolute; left:26px; top:10px; bottom:10px; width:2px;
+    background:repeating-linear-gradient(to bottom, var(--gold) 0 6px, transparent 6px 12px);
+    opacity:0.4;
+  }
+  .node{
+    position:relative; display:flex; gap:16px; align-items:flex-start;
+    margin-bottom:6px; padding:12px 8px 12px 0;
+    border-radius:14px;
+    transition: background .15s ease;
+  }
+  .node:hover{background:rgba(255,255,255,0.03);}
+  .node-btn{all:unset; display:flex; gap:16px; align-items:flex-start; width:100%; cursor:pointer;}
+  .node-dot{
+    flex-shrink:0; width:52px; height:52px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces',serif; font-size:19px; font-weight:600;
+    border:2px solid var(--line);
+    background:var(--panel);
+    position:relative; z-index:1;
+  }
+  .node-dot.done{border-color:var(--moss); background:rgba(111,162,135,0.16); color:var(--moss);}
+  .node-dot.mastered{border-color:var(--gold); background:rgba(201,154,68,0.18); color:var(--gold-light);}
+  .node-dot.new{border-color:var(--gold-light);}
+  .node-body{padding-top:4px; flex:1;}
+  .node-region{font-size:10.5px; text-transform:uppercase; letter-spacing:0.12em; color:var(--gold-light); opacity:0.85;}
+  .node-title{font-family:'Fraunces',serif; font-size:16.5px; font-weight:600; margin:2px 0 4px;}
+  .node-meta{font-size:11.5px; opacity:0.6; display:flex; gap:10px; align-items:center;}
+  .node-badge{
+    font-size:10px; padding:2px 8px; border-radius:999px; margin-left:auto;
+    background:rgba(255,255,255,0.06); white-space:nowrap;
+  }
+  .node-badge.done{background:rgba(111,162,135,0.2); color:var(--moss);}
+  .node-badge.mastered{background:rgba(201,154,68,0.22); color:var(--gold-light);}
+
+  /* ---------- Dashboard ---------- */
+  .skillbar-wrap{margin-bottom:16px;}
+  .skillbar-top{display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;}
+  .skillbar-top .name{font-weight:600;}
+  .skillbar-top .pct{font-family:'IBM Plex Mono',monospace; opacity:0.8;}
+  .skillbar{height:10px; border-radius:999px; background:rgba(0,0,0,0.28); overflow:hidden;}
+  .skillbar-fill{height:100%; border-radius:999px;}
+  .callout{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:16px; font-size:13px; line-height:1.55; margin-top:6px;
+  }
+  .callout b{color:var(--gold-light);}
+  .reason-row{display:flex; justify-content:space-between; font-size:12.5px; padding:7px 0; border-bottom:1px dashed rgba(255,255,255,0.08);}
+  .reason-row:last-child{border-bottom:none;}
+
+  /* ---------- Mission screen ---------- */
+  .back-btn{
+    background:none; border:none; color:var(--gold-light); font-size:13px; opacity:0.85;
+    display:flex; align-items:center; gap:6px; padding:4px 0; margin-bottom:18px;
+  }
+  .back-btn:hover{opacity:1;}
+  .passage-card{
+    background:var(--parchment); color:var(--text-dark);
+    border-radius:16px; padding:22px 20px; margin-bottom:22px;
+    box-shadow:var(--shadow);
+    background-image: linear-gradient(var(--parchment), var(--parchment)), 
+      repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(0,0,0,0.025) 28px);
+  }
+  .passage-region{font-size:10.5px; text-transform:uppercase; letter-spacing:0.12em; color:var(--coral); font-weight:600;}
+  .passage-title{font-family:'Fraunces',serif; font-size:20px; font-weight:600; margin:4px 0 14px; line-height:1.25;}
+  .passage-text{font-size:14.5px; line-height:1.75; white-space:pre-wrap;}
+  .passage-text p{margin:0 0 12px;}
+  .passage-source{font-size:10.5px; margin-top:14px; padding-top:12px; border-top:1px solid var(--parchment-2); opacity:0.55; font-style:italic;}
+  .glossary{margin-top:12px; padding-top:10px; border-top:1px solid var(--parchment-2); font-size:12px;}
+  .glossary b{color:var(--coral);}
+
+  .progress-track{display:flex; gap:5px; margin-bottom:18px;}
+  .progress-seg{flex:1; height:5px; border-radius:999px; background:rgba(255,255,255,0.1);}
+  .progress-seg.active{background:var(--gold-light);}
+  .progress-seg.correct{background:var(--moss);}
+  .progress-seg.wrong{background:var(--coral);}
+
+  .qcard{
+    background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:20px;
+  }
+  .qmeta{font-size:11px; text-transform:uppercase; letter-spacing:0.1em; color:var(--gold-light); opacity:0.8; margin-bottom:10px;}
+  .qtext{font-family:'Fraunces',serif; font-size:17px; line-height:1.4; margin-bottom:16px;}
+  .opt{
+    display:flex; align-items:flex-start; gap:12px;
+    padding:12px 14px; border-radius:12px; border:1px solid rgba(255,255,255,0.1);
+    margin-bottom:9px; font-size:13.5px; line-height:1.5;
+    background:rgba(255,255,255,0.02);
+    transition: all .12s ease;
+  }
+  .opt:hover{border-color:var(--gold); background:rgba(201,154,68,0.06);}
+  .opt.selected{border-color:var(--gold-light); background:rgba(201,154,68,0.12);}
+  .opt.correct{border-color:var(--moss); background:rgba(111,162,135,0.16);}
+  .opt.wrong{border-color:var(--coral); background:rgba(193,84,61,0.16);}
+  .opt .lab{
+    flex-shrink:0; width:24px; height:24px; border-radius:50%; border:1px solid rgba(255,255,255,0.25);
+    display:flex; align-items:center; justify-content:center; font-size:11.5px; font-family:'IBM Plex Mono',monospace;
+  }
+  .opt.correct .lab{background:var(--moss); border-color:var(--moss); color:var(--ink);}
+  .opt.wrong .lab{background:var(--coral); border-color:var(--coral); color:var(--parchment);}
+
+  .tf-table{width:100%; border-collapse:collapse; font-size:13px; margin-bottom:6px;}
+  .tf-table td{padding:12px 4px; vertical-align:middle; border-bottom:1px solid rgba(255,255,255,0.08);}
+  .tf-stmt{line-height:1.5; padding-right:10px;}
+  .tf-toggle{display:flex; gap:6px; white-space:nowrap;}
+  .tf-btn{
+    padding:6px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.18);
+    background:transparent; color:var(--parchment); font-size:12px;
+  }
+  .tf-btn.sel-true.active{background:var(--moss); border-color:var(--moss); color:var(--ink);}
+  .tf-btn.sel-false.active{background:var(--coral); border-color:var(--coral);}
+  .tf-btn.right{outline:2px solid var(--moss);}
+  .tf-btn.miss{outline:2px solid var(--coral);}
+
+  .primary-btn{
+    width:100%; margin-top:16px; padding:14px; border-radius:12px; border:none;
+    background:var(--gold); color:var(--ink); font-weight:600; font-size:14px;
+  }
+  .primary-btn:disabled{opacity:0.35;}
+  .primary-btn.ghost{background:transparent; border:1px solid var(--gold); color:var(--gold-light);}
+
+  .feedback{margin-top:16px; padding:14px 16px; border-radius:12px; font-size:13px; line-height:1.55;}
+  .feedback.ok{background:rgba(111,162,135,0.14); border:1px solid var(--moss); color:#CFE8DB;}
+  .feedback.no{background:rgba(193,84,61,0.14); border:1px solid var(--coral); color:#F3D3CB;}
+  .feedback .ft-title{font-weight:600; margin-bottom:4px; display:flex; align-items:center; gap:6px;}
+
+  .reason-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;}
+  .reason-btn{
+    padding:11px 10px; border-radius:10px; border:1px solid var(--line); background:var(--panel-2);
+    color:var(--parchment); font-size:12px; text-align:left; line-height:1.35;
+  }
+  .reason-btn.picked{border-color:var(--gold); background:rgba(201,154,68,0.16); color:var(--gold-light);}
+
+  /* ---------- Mission Result ---------- */
+  .result-hero{text-align:center; padding:34px 20px 24px;}
+  .result-hero .big{font-family:'Fraunces',serif; font-size:44px; font-weight:600; color:var(--gold-light);}
+  .result-hero .cap{font-size:13px; opacity:0.7; margin-top:4px;}
+  .result-msg{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; font-size:13.5px; line-height:1.6; margin:10px 0 20px;}
+
+  .footer-note{text-align:center; font-size:11px; opacity:0.4; margin-top:36px; line-height:1.6;}
+
+  .sync-status{
+    position:fixed; right:12px; bottom:12px; z-index:9999;
+    padding:7px 10px; border-radius:999px; font-size:10px;
+    background:var(--panel); border:1px solid var(--line);
+    color:var(--gold-light); opacity:.9; box-shadow:var(--shadow);
+  }
+
+  @media (max-width:420px){
+    .hero h1{font-size:22px;}
+    .node-dot{width:44px;height:44px;font-size:16px;}
+    .reason-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div id="root" class="app"></div>
+
+<script>
+/* =========================================================
+   DATA — bank soal "Reading Room" (best-guess answer key,
+   BUKAN kunci resmi — tandai review_needed sesuai kebutuhan)
+   ========================================================= */
+const MISSIONS = [
+  {
+    id:"buwuhan", region:"Jawa Timur", title:"Tradisi Buwuhan",
+    text:"Tradisi buwuhan merupakan bagian dari budaya masyarakat Jawa, khususnya di kota-kota besar seperti Surabaya. Tradisi ini dilakukan ketika ada acara penting seperti pernikahan atau khitanan yang diadakan di daerah tersebut. Buwuhan merujuk pada kegiatan memberi bantuan, baik berupa barang, uang, maupun tenaga kepada seseorang yang sedang mengadakan hajatan, atau bisa juga disebut sebagai kegiatan menyumbang. Tradisi ini mencerminkan nilai gotong royong dan solidaritas sosial karena keluarga dan tetangga saling bahu-membahu dalam membantu sesama. Namun, praktik buwuhan tidak lepas dari unsur pertukaran atau dipandang sebagai utang. Masyarakat meyakini bahwa segala bentuk bantuan yang diberikan akan kembali dalam bentuk yang setara ketika si pemberi mengadakan hajatan serupa. Hal ini menyebabkan buwuhan tidak lagi dipandang murni sebagai hibah atau sedekah, tetapi sebagai bentuk 'utang tidak tertulis' yang menimbulkan kewajiban moral untuk membalas.\n\nDalam praktiknya, buwuhan memang meringankan beban tuan rumah, tetapi dapat menimbulkan tekanan psikologis bagi penerima bantuan. Rasa malu dan kekhawatiran kehilangan harga diri mendorong sebagian orang untuk berutang demi mengembalikan buwuhan. Hal ini menyebabkan terbaginya cara pandang terhadap buwuhan. Ada yang melihatnya sebagai bentuk tolong-menolong, tetapi ada juga yang justru menganggapnya menjadi sistem utang piutang berbasis sosial. Sebagian pihak berpendapat bahwa buwuhan adalah hibah karena tujuannya adalah untuk membantu. Namun, apabila ada keharusan pengembalian, maka secara hukum dan etika, buwuhan telah bergeser dari semangat gotong royong menjadi sebuah kewajiban ekonomi yang membebani. Oleh karena itu, pemahaman masyarakat terhadap tradisi buwuhan perlu diluruskan agar nilai luhur tolong-menolong tetap terjaga tanpa menimbulkan beban yang tidak perlu.",
+    source:"Rachmawati, S. A., & Anwar, M. K. (2021). Jurnal Ekonomika dan Bisnis Islam, 4(3).",
+    questions:[
+      {type:"mc", skill:"tekstual", q:"Apa makna kata hajatan pada teks tersebut?", opts:{A:"Kegiatan kerja bakti membersihkan lingkungan sekitar.",B:"Pertemuan rutin warga untuk membahas masalah lingkungan.",C:"Diskusi keluarga besar untuk menentukan pembagian warisan.",D:"Permohonan bantuan yang dilakukan tuan rumah kepada tetangga.",E:"Acara atau pesta yang diadakan untuk memperingati hal penting."}, correct:"E", why:"Teks menyebut hajatan sebagai konteks 'pernikahan atau khitanan' — acara penting yang dirayakan."},
+      {type:"mc", skill:"inferensial", q:"Manakah gagasan yang mendukung ide pokok bahwa buwuhan adalah bentuk utang?", opts:{A:"Praktik buwuhan disertai dengan perjanjian utang piutang secara tertulis.",B:"Buwuhan disertai kesepakatan untuk selalu memberi lebih dari yang diterima.",C:"Bentuk buwuhan dapat berupa sedekah atau hibah yang harus dibayar kembali.",D:"Buwuhan dilakukan oleh tetangga dan kerabat sebagai bentuk pertukaran solidaritas.",E:"Penerima buwuhan merasa harus mengembalikan bantuan yang diterima di kemudian hari."}, correct:"E", why:"Teks: 'penerima buwuhan merasa harus mengembalikan bantuan demi mengembalikan buwuhan' — persis paralel dengan opsi E."},
+      {type:"mc", skill:"inferensial", q:"Hubungan makna paragraf kedua dan ketiga adalah ....", opts:{A:"perbedaan jenis buwuhan berdasarkan jenis acara yang dilangsungkan",B:"penjelasan sebab dan akibat dari perbedaan pandangan mengenai buwuhan",C:"penjelasan dampak buruk dari adanya pandangan buwuhan sebagai sedekah",D:"perbedaan tata cara buwuhan pada beberapa kelurahan atau desa di Surabaya",E:"penjelasan hubungan hukum agama dengan pengertian masyarakat terhadap buwuhan"}, correct:"B", why:"Paragraf itu menjelaskan rasa malu/kekhawatiran (sebab) yang memunculkan dua cara pandang berbeda terhadap buwuhan (akibat).", low_confidence:true},
+      {type:"mc", skill:"evaluasi", q:"\"Oleh karena itu, pemahaman masyarakat terhadap tradisi buwuhan perlu diluruskan agar nilai luhur tolong-menolong tetap terjaga tanpa menimbulkan beban yang tidak perlu.\" Kalimat tersebut dapat menjadi kesimpulan yang sesuai teks argumentasi tersebut karena ....", opts:{A:"merangkum sebab-akibat dari adanya tradisi buwuhan di wilayah Surabaya",B:"menyimpulkan ketidaksetujuan masyarakat terhadap penghapusan tradisi buwuhan",C:"menyangkal pandangan negatif yang ada di masyarakat untuk pelestarian buwuhan",D:"menyimpulkan berbagai pandangan masyarakat terhadap konsep buwuhan",E:"menggarisbawahi solusi untuk melestarikan tradisi buwuhan di seluruh wilayah Jawa"}, correct:"D", why:"Kalimat itu menyimpulkan keseluruhan sudut pandang berbeda (hibah vs. utang piutang) yang telah dipaparkan."}
+    ]
+  },
+  {
+    id:"layur", region:"Pesisir Nelayan", title:"Layur, Teruslah Berlayar", isFiction:true,
+    text:"\"Bapak, pulanglah,\" lirih Layur berharap. Ini hari keenam. Tiga hari adalah waktu terlama nelayan berada di laut. Dengan susah payah, Layur berpindah duduk ke dalam sebuah perahu tua. Penyangga kedua kaki Layur yang tak utuh ia letakkan di sampingnya.\n\"Jangan-jangan...\"\n\"Tidak ... Aku tidak boleh berpikiran buruk. Bapak pasti pulang dengan selamat. Aku akan tetap menunggunya di sini sambil berdoa.\"\nLayur masih ingat masa-masa dulu, ketika Bapak berlayar pada malam hari dan keesokan harinya sudah merapat kembali di pantai dengan membawa ikan berlimpah.\n\"Ayo! Siapa mau udang?\" panggil Bapak. Layur berlari kencang bersama teman-temannya. Namun, itu adalah kenangan sepuluh tahun silam. Kini, udang dan ikan kecil adalah anugerah besar. Itu pun harus dijaring di tengah laut.\nLayur ingat betul, Bapak adalah pembuat bondet paling disegani, juga berpengaruh di dusun. Setiap hari, nelayan silih berganti datang ke rumah memesan bondet. Hasil panen ikan berlimpah. Tinggal melemparkan bondet ke dalam laut dan ... bum! Berkuintal-kuintal ikan terapung tinggal diserok menggunakan jaring.\nSampai suatu ketika ...\nDUAAAR!\nSeparuh rumah Layur luluh lantak karena simpanan bondet di gudang meledak. Ledakan bondet di gudang tak hanya merusak rumah tetapi juga mencelakai anak semata wayang. Ia berteriak minta tolong, menepuk-nepuk dadanya, dan menangis. Itulah titik balik yang amat disesali Bapak. Sejak itu, Bapak meninggalkan usaha pembuatan bondet. Demikian pula dengan warga Dusun Prau tempat mereka berdiam berangsur-angsur meninggalkan cara menangkap ikan dengan bondet.\nLamat-lamat terlihat kibaran layar bercorak biru. Layur beringsut menuruni perahu tempatnya duduk. Lambaian tangan bapaknya semakin jelas dan semakin dekat.\n\"Bapak dari mana? Bapak sudah tiga hari telat pulang!\" Seru Layur kesal. Matanya berkaca-kaca, menahan rindu, dan cemas.",
+    author:"Karya Anang YB", glossary:{"Bondet":"istilah lokal untuk bahan peledak rakitan, sering disebut bom ikan"},
+    source:"kemdikbud.go.id — Layur, Teruslah Berlayar (dengan pengubahan)",
+    questions:[
+      {type:"mc", skill:"tekstual", q:"Berdasarkan teks tersebut, bagaimana sifat yang dimiliki oleh Layur?", opts:{A:"Nekat dan optimis",B:"Mudah cemas dan tabah",C:"Penuh harap dan kasih sayang",D:"Suka menyendiri dan tegas",E:"Cepat panik dan menyalahkan keadaan"}, correct:"C", why:"Layur berdoa penuh harap Bapak pulang selamat, dan di akhir 'menahan rindu' menunjukkan kasih sayang mendalam.", low_confidence:true},
+      {type:"mc", skill:"inferensial", q:"Apa yang menyebabkan Layur kesal kepada Bapak?", opts:{A:"Tidak pamit kepada Layur saat hendak berlayar",B:"Tidak membawa banyak ikan dari laut",C:"Tidak setuju Layur menunggu terlalu lama di pantai",D:"Tidak kunjung pulang setelah enam hari melaut",E:"Tidak menepati janjinya untuk pulang tepat waktu ketika melaut"}, correct:"E", why:"Kutipan langsung: 'Bapak sudah tiga hari telat pulang!' — telat = tidak tepat waktu."},
+      {type:"mc", skill:"inferensial", q:"Bagaimana kisah yang sesuai untuk menutup cerita, Layur merasa lega pada cerita tersebut?", opts:{A:"Bapak meminta maaf pada Layur dan menceritakan penyebabnya pulang terlambat",B:"Bapak membimbing Layur pulang dan berjanji untuk tidak pulang terlambat lagi",C:"Bapak memeluk Layur dan merasa senang karena akhirnya ia bisa bertemu putrinya kembali",D:"Layur membereskan sampan dan memberikan hasil tangkapan yang tidak seberapa kepada Bapak",E:"Layur berterima kasih kepada Bapak karena telah menunggunya pulang dari melaut berhari-hari"}, correct:"C", why:"Pelukan hangat & kelegaan bertemu kembali adalah penutup paling wajar untuk rasa rindu-cemas Layur."},
+      {type:"mc", skill:"evaluasi", q:"Bagaimana reaksi yang ditunjukkan oleh Bapak ketika rumahnya luluh lantak dan bondet buatannya melukai Layur?", opts:{A:"Merasa trauma dan membutuhkan waktu untuk menyendiri",B:"Menunjukkan respons yang biasa seperti tidak terjadi apa-apa",C:"Sangat terkejut dan sungguh menyesal atas apa yang dilakukan",D:"Marah terhadap orang lain dan merasa panik yang luar biasa",E:"Bingung dan berusaha mencerna terhadap apa yang telah terjadi"}, correct:"C", why:"Teks eksplisit: 'titik balik yang amat disesali Bapak' — ia lalu berhenti total membuat bondet."}
+    ]
+  },
+  {
+    id:"pantai_bersih", region:"Pantai Wisata", title:"Pantai Bersih Tanpa Sampah",
+    text:"Di sebuah daerah wisata yang terkenal dengan pantainya yang indah, pemerintah setempat gencar mengampanyekan \"Pantai Bersih Tanpa Sampah.\" Spanduk dan papan peringatan terpampang di berbagai sudut. Namun, kenyataannya seringkali berbeda.\nSuatu sore, Pak Wayan, seorang nelayan tua yang sudah puluhan tahun melaut, sedang membersihkan jaringnya di tepi pantai. Di sampingnya, sekelompok turis muda asyik berpose untuk berfoto. Setelah puas berfoto dari berbagai sudut dengan beragam filter, mereka beranjak pergi. Namun mereka meninggalkan botol minuman plastik kosong, bungkus keripik, dan beberapa puntung rokok yang disembunyikan di balik semak-semak. Mereka bahkan tidak berusaha mencari tempat sampah yang hanya berjarak beberapa meter.\nPak Wayan hanya bisa menggelengkan kepala. Ia berjalan mendekat dan memungut sampah-sampah itu satu per satu. Ia sudah terbiasa dengan pemandangan ini. Para turis datang untuk menikmati keindahan, berfoto, membuat konten, lalu pergi meninggalkan \"kenangan\" dalam bentuk sampah.\nTak lama kemudian, seorang petugas kebersihan berseragam oranye datang dengan sapu dan karung. \"Pak Wayan, sudah banyak lagi sampahnya?\" tanyanya sambil menghela napas.\n\"Sudah biasa, Nak,\" jawab Pak Wayan. \"Ini namanya 'sampah estetik'. Cuma bagus di foto, tapi busuk di mata dan bau di hidung.\"\nPetugas itu tersenyum masam. \"Iya, Pak. Kata mereka peduli lingkungan, tapi pedulinya cuma di caption media sosial.\"\nMalam harinya, di akun media sosial Pak Wayan, ia melihat foto-foto pantai yang diunggah para turis tadi. Pantai tampak bersih sempurna. Ia membaca caption-nya: \"Surgaku, jangan kau kotori!\"\nPak Wayan hanya bisa tersenyum getir. Sepertinya, slogan \"Pantai Bersih Tanpa Sampah\" itu hanya berlaku untuk kamera dan media sosial. Sementara di balik layar, jejak yang ditinggalkan justru lebih nyata dan memprihatinkan daripada gambar yang dipamerkan.",
+    questions:[
+      {type:"mc", skill:"tekstual", q:"Manakah urutan peristiwa berikut yang paling sesuai dengan isi teks?", opts:{A:"Pak Wayan melihat foto turis di media sosial → petugas kebersihan datang → turis membuat konten",B:"Turis berfoto dan membuat konten → Pak Wayan memungut sampah → petugas kebersihan datang",C:"Pemerintah mengampanyekan kebersihan → Pak Wayan melihat foto turis → petugas kebersihan datang",D:"Petugas kebersihan datang → turis membuat konten di media sosial → Pak Wayan memungut sampah",E:"Pak Wayan memungut sampah → turis membuat konten → pemerintah mengampanyekan kebersihan"}, correct:"B", why:"Urutan kejadian di teks: turis pergi tinggalkan sampah → Pak Wayan memungut → baru petugas kebersihan datang."},
+      {type:"mc", skill:"inferensial", q:"Apa pesan moral yang disiratkan melalui dialog antara Pak Wayan dan petugas kebersihan?", opts:{A:"Menjaga kebersihan pantai adalah tanggung jawab utama pemerintah dan petugas kebersihan",B:"Wisatawan seringkali menikmati keindahan alam tanpa memiliki kepedulian yang mendalam",C:"Kesadaran lingkungan sejati harus dibuktikan lewat tindakan, bukan hanya kata-kata di media sosial",D:"Media sosial bisa menjadi sarana positif untuk mengampanyekan kepedulian terhadap lingkungan",E:"Nelayan dan petugas kebersihan sering kali menjadi pihak yang terdampak langsung oleh sampah"}, correct:"C", why:"Dialog kunci: 'peduli lingkungan, tapi pedulinya cuma di caption media sosial' — inti sindirannya soal tindakan nyata vs kata-kata."},
+      {type:"mc", skill:"evaluasi", q:"Manakah relevansi paling kuat antara sindiran dalam teks dengan realitas kehidupan sehari-hari, terutama terkait kesadaran lingkungan dan pencitraan?", opts:{A:"Kritik terhadap kampanye \"Pantai Bersih\" yang hanya menjadi slogan, menunjukkan kurangnya efektivitas program pemerintah",B:"Sindiran bagi pembuat konten \"liburan ramah lingkungan\" hanya untuk pencitraan semata karena tetap membuang sampah sembarangan",C:"Penggambaran turis yang kewalahan dan menghela napas mencerminkan beban kerja yang berat karena perilaku abai para pengunjung",D:"Keadaan Pak Wayan yang terbiasa dengan pemandangan sampah di pantai menunjukkan adanya budaya pasrah terhadap masalah lingkungan",E:"Kontras antara spanduk \"Bersih Tanpa Sampah\" dengan sampah kenangan yang ditinggalkan, menunjukkan perlunya pengawasan ketat"}, correct:"B", why:"Ini inti sindiran utama cerita: caption 'ramah lingkungan' vs tindakan nyata membuang sampah sembarangan."}
+    ]
+  },
+  {
+    id:"ekosistem", region:"Seluruh Nusantara", title:"Pulihkan Ekosistem",
+    text:"Berdasarkan hasil riset LIPI, terjadi peningkatan sampah plastik selama pandemik, disebabkan oleh penggunaan layanan delivery makanan; 96% paket dibungkus plastik tebal ditambah bubble wrap. Sampah medis juga melonjak — KLHK menyatakan terjadi peningkatan timbunan sampah medis sebesar 30% hingga 50%. Indonesia merupakan negara ke-2 penyumbang polusi sampah di lautan (3,22 metrik ton per tahun).\nSalah satu faktor penyebab masalah tersebut adalah pertambahan jumlah penduduk yang meningkatkan aktivitas manusia dan daya konsumsi, sehingga jumlah dan jenis limbah meningkat dan mencemari lingkungan. Selain sampah, penebangan pohon secara liar sampai kebakaran hutan menjadi penyumbang terbesar kerusakan ekosistem. Manusia punya peran besar dalam menjaga keseimbangan ekosistem, bukan cuma untuk sekarang, tapi juga generasi mendatang. Tanggung jawab menjaga lingkungan bukan hanya dibebankan pada pemerintah, tetapi seluruh elemen masyarakat harus bahu-membahu.\nBertepatan dengan Hari Lingkungan Hidup Sedunia, ini menjadi harapan meningkatkan kesadaran menjaga dan melestarikan lingkungan, dimulai dari hal paling kecil: tidak membuang sampah sembarangan dan tidak menebang pohon liar.",
+    source:"uiad.ac.id (dengan pengubahan)",
+    questions:[
+      {type:"mc", skill:"inferensial", q:"Bagaimana hubungan makna antara paragraf 1 dan paragraf 2 dalam teks tersebut?", opts:{A:"Paragraf 2 menjelaskan akibat dari fenomena sampah yang diuraikan di paragraf 1",B:"Paragraf 2 menyajikan solusi awal untuk permasalahan yang diperkenalkan di paragraf 1",C:"Paragraf 2 memberikan contoh spesifik dari jenis sampah yang disebutkan di paragraf 1",D:"Paragraf 2 mengkritisi data yang rancu tentang sampah yang disajikan di paragraf 1",E:"Paragraf 2 menguraikan penyebab dari permasalahan yang dijabarkan di paragraf 1"}, correct:"E", why:"Paragraf 1 memaparkan data/fenomena sampah; paragraf 2 menjelaskan faktor penyebabnya (pertambahan penduduk, konsumsi, penebangan liar)."},
+      {type:"tf", skill:"evaluasi", q:"Aktivitas manusia memberikan dampak besar terhadap pencemaran lingkungan di Indonesia. Data apa saja yang mendukung opini penulis tersebut?",
+        stmts:[
+          {text:"Peningkatan aktivitas manusia yang menyebabkan lingkungan tercemar didukung oleh data lonjakan timbunan sampah medis sebesar 30-50%", correct:true},
+          {text:"Tingginya jumlah dan jenis limbah didukung oleh data bahwa 96% paket dibungkus dengan plastik tebal dan bubble wrap", correct:true},
+          {text:"Kebakaran hutan yang merusak ekosistem didukung data bahwa Indonesia merupakan negara ke-2 penyumbang sampah", correct:false}
+        ], why:"Data sampah medis & pembungkus plastik memang disebut mendukung; tapi data 'negara ke-2 penyumbang sampah lautan' bicara soal sampah plastik laut, bukan bukti untuk klaim kebakaran hutan.", low_confidence:true},
+      {type:"mc", skill:"evaluasi", q:"Mengapa penulis memilih istilah 'bahu-membahu' untuk menggambarkan peran semua pihak dalam upaya pelestarian lingkungan?", opts:{A:"Memperkuat makna pentingnya kolaborasi berbagai pihak untuk mencapai tujuan",B:"Memberikan sedikit kesan informal yang mungkin kurang pas untuk teks opini",C:"Mengindikasikan bahwa idiom lebih cocok digunakan untuk konteks fisik",D:"Menyiratkan adanya paksaan atau tekanan dari satu pihak kepada pihak lain",E:"Menunjukkan bahwa konteks ini terlalu ambigu dan tidak ada definisi yang jelas"}, correct:"A", why:"'Bahu-membahu' = idiom kerja sama; dipilih untuk menegaskan pentingnya kolaborasi semua elemen masyarakat."}
+    ]
+  },
+  {
+    id:"ekonomi", region:"Jakarta & Dunia", title:"Prospek Ekonomi Global",
+    text:"Jakarta, Senin, 16 Juni 2025 — Perekonomian global terus menghadapi tantangan signifikan di tengah ketidakpastian geopolitik dan tekanan inflasi yang persisten. IMF menunjukkan adanya divergensi laju pemulihan ekonomi antarwilayah — AS dan India lebih tahan, sementara Eropa dan Tiongkok masih berjuang.\nKenaikan harga energi dan pangan tetap menjadi pendorong utama inflasi, dipicu gangguan rantai pasok global dan konflik di Ukraina, memaksa bank sentral mempertahankan kebijakan moneter ketat — berpotensi mengerem pertumbuhan ekonomi. \"Risiko resesi menjadi lebih nyata jika bank sentral terlalu agresif menaikkan suku bunga,\" ujar seorang ekonom senior Bank Dunia.\nSektor manufaktur global menunjukkan tanda perlambatan (PMI menurun di Jerman dan Jepang), sementara sektor jasa justru lebih resilien. Pasar tenaga kerja di negara maju masih relatif ketat, mendukung daya beli konsumen meski tekanan biaya hidup tinggi. Investasi langsung asing (FDI) melambat, mencerminkan kehati-hatian investor.\nKe depan, koordinasi kebijakan antarnegara jadi kunci stabilisasi. Para ekonom memprediksi prospek ekonomi akan sangat bergantung pada evolusi inflasi, respons kebijakan moneter, dan situasi geopolitik. Bagi Indonesia, kondisi ini menuntut kewaspadaan dan diversifikasi ekonomi.",
+    source:"Disadur dari Global Economic Prospects, Juni 2025, World Bank.",
+    questions:[
+      {type:"mc", skill:"tekstual", q:"Fenomena yang menggambarkan \"inflasi\" berdasarkan teks di atas adalah ...", opts:{A:"Pengencangan anggaran negara karena kurangnya barang dan jasa",B:"Kenaikan harga barang dan jasa secara terus menerus dalam kurun waktu tertentu",C:"Biaya yang mendorong kemandirian ekonomi hingga mampu bersaing secara global",D:"Pergeseran tren pasar global terhadap produk-produk dari Indonesia",E:"Lambatnya sektor manufaktur global akibat menurunnya pembelian"}, correct:"B", why:"Definisi baku inflasi = kenaikan harga barang/jasa terus-menerus dalam periode tertentu."},
+      {type:"mc", skill:"inferensial", q:"Peristiwa yang menggambarkan tantangan perekonomian global adalah ...", opts:{A:"Bank sentral di seluruh dunia mengesampingkan kebijakan moneter demi pertumbuhan ekonomi global",B:"Geopolitik berperan penting dalam menjaga kestabilan dan kekuatan perekonomian pada skala global",C:"Pertumbuhan ekonomi melambat sehingga memicu terjadinya resesi yang dialami masyarakat secara global",D:"Harga energi, pangan, dan komoditas lainnya yang tidak menentu terus menekan daya beli masyarakat",E:"Geopolitik memperlancar jalur perdagangan dan produksi sehingga menciptakan inflasi besar-besaran"}, correct:"D", why:"Teks menekankan kenaikan harga energi & pangan sebagai pendorong utama tekanan ekonomi — resesi baru berupa risiko, belum terjadi (opsi C berlebihan)."},
+      {type:"mc", skill:"inferensial", q:"Manakah pernyataan yang dapat menjadi kelanjutan teks tersebut?", opts:{A:"Peran aktif IMF dan Bank Dunia dalam menanggulangi krisis ekonomi dan pembentukan SDM di negara berkembang secara global",B:"Dampak langsung kebijakan suku bunga bank sentral terhadap tingkat pengangguran di setiap negara dan menjadi masalah global",C:"Analisis mendalam mengenai skenario dan kemungkinan-kemungkinan terkait evolusi inflasi, respons kebijakan, serta situasi geopolitik",D:"Analisis mengenai skenario dan kemungkinan-kemungkinan terkait evolusi inflasi, respons kebijakan, serta situasi geopolitik global",E:"Pentingnya investasi di sektor manufaktur untuk meningkatkan ekspor dan mengurangi gangguan rantai pasok secara global"}, correct:"D", why:"Melanjutkan kalimat penutup teks yang persis membahas 'evolusi inflasi, respons kebijakan moneter, dan situasi geopolitik'.", low_confidence:true}
+    ]
+  },
+  {
+    id:"hudoq", region:"Kalimantan Timur", title:"Tari Hudoq",
+    text:"Tari Hudoq dari suku Dayak Modang di Kalimantan Timur bukan sekadar tontonan seni biasa. Lebih dari itu, tarian ini adalah warisan budaya yang sarat akan makna spiritual dan simbolis.\nPertama, Tari Hudoq adalah cerminan kearifan lokal. Tarian ini bagian dari ritual keagamaan untuk menjalin hubungan harmonis dengan roh penjaga pertanian, Halaeng Heboung, dan roh pelindung umat manusia, Selo Sen. Tarian ini berfungsi sebagai pengingat kuat akan ketergantungan kita pada alam.\nKedua, setiap elemen dalam Tari Hudoq mengandung simbolisme mendalam. Topeng kayu besar dan dedaunan bukan sekadar properti, melainkan representasi kekuatan dan perlindungan dari roh-roh tersebut. Gerakan tari yang menggambarkan keteguhan petani adalah permohonan tulus kepada alam semesta untuk keseimbangan dan kesuksesan panen.\nKetiga, Tari Hudoq memiliki nilai edukatif tinggi bagi masyarakat luas, termasuk wisatawan — memberikan pemahaman tentang pentingnya keseimbangan alam dan hubungan spiritual.\nDengan demikian, jelaslah bahwa Tari Hudoq bukan sekadar pertunjukan, melainkan sebuah jembatan spiritual yang menghubungkan manusia dengan alam dan leluhur. Pelestarian Tari Hudoq adalah investasi untuk masa depan.",
+    source:"kebudayaan.kemdikbud.go.id, dan sumber lain (dengan penyesuaian)",
+    questions:[
+      {type:"mc", skill:"tekstual", q:"Makna dari istilah Halaeng Heboung dan Selo Sen dalam teks tersebut adalah ....", opts:{A:"Jenis topeng yang digunakan dalam tari Hudoq untuk menciptakan kesan mistis",B:"Nama-nama suku asli Dayak Modang yang menjadi leluhur pencipta tari Hudoq",C:"Judul nyanyian tradisional yang mengiringi tiap gerakan dalam tari Hudoq",D:"Sebutan khusus untuk roh penjaga pertanian dan roh pelindung umat manusia",E:"Simbol kesuburan tanah dan kesejahteraan hidup masyarakat Dayak Modang"}, correct:"D", why:"Teks langsung menyebut: 'roh penjaga pertanian, Halaeng Heboung, dan roh pelindung umat manusia, Selo Sen'."},
+      {type:"mc", skill:"inferensial", q:"Tari Hudoq tidak hanya warisan budaya, tetapi juga bentuk pengajaran nilai-nilai spiritual dan ekologis yang berasal dari kearifan lokal. Pernyataan mana yang mendukung ide tersebut?", opts:{A:"Tari Hudoq menyajikan tontonan yang memukau pengunjung yang berlibur ke Kalimantan",B:"Tari Hudoq menggunakan topeng kayu besar dan daun-daunan sebagai ciri khas penampilan",C:"Tari Hudoq menggambarkan semangat petani suku Dayak dalam menjaga hasil panen",D:"Tari Hudoq termasuk warisan budaya Indonesia yang mengajarkan nilai keberlanjutan",E:"Tari Hudoq menjadi pengingat kuat akan ketergantungan manusia pada alam"}, correct:"E", why:"Ini kutipan langsung dari teks tentang fungsi ekologis-spiritual tarian tersebut."},
+      {type:"mc", skill:"inferensial", q:"Bagaimana keterkaitan antara paragraf ketiga dengan paragraf keempat pada teks tersebut?", opts:{A:"Paragraf ketiga dan keempat saling melengkapi argumen tentang pentingnya pelestarian Tari Hudoq",B:"Paragraf ketiga dan keempat sama-sama menjelaskan tentang ritual pertanian dengan penekanan pada sejarah",C:"Paragraf ketiga menguraikan makna filosofis Tari Hudoq yang sudah disinggung pada paragraf keempat",D:"Paragraf ketiga adalah opini penulis tentang tari Hudoq yang didukung oleh data penjelas pada paragraf keempat",E:"Paragraf ketiga menjabarkan tantangan budaya tentang tari Hudoq dan paragraf keempat berisi penyelesaiannya"}, correct:"A", why:"Struktur teks 'Pertama, Kedua, Ketiga' adalah rangkaian argumen paralel yang saling melengkapi, bukan sebab-akibat satu arah."},
+      {type:"mc", skill:"evaluasi", q:"Mengapa paragraf terakhir pada teks tersebut sudah sesuai untuk menutup isi teks tersebut?", opts:{A:"Berisi fungsi Tari Hudoq sebagai hiburan masyarakat dan dalam harapan dalam perayaan panen",B:"Menekankan peran penting Tari Hudoq dalam menjaga pertanian dan hubungan harmonis antarwarga",C:"Merangkum seluruh poin penting dan memberikan penegasan yang kuat tentang pelestarian tari Hudoq",D:"Menegaskan penjelasan bahwa tari Hudoq mengandung nilai-nilai penting dan hubungannya dengan alam",E:"Mewakili makna gerakan dan properti khas seperti topeng dan daun-daunan yang digunakan dalam pertunjukkan"}, correct:"C", why:"Paragraf ini dibuka 'Dengan demikian' — penanda simpulan yang merangkum seluruh argumen sebelumnya."}
+    ]
+  },
+  {
+    id:"interaksi", region:"Ruang Digital", title:"Interaksi Sosial di Era Digital",
+    text:"Penggunaan telepon genggam menjadi kebutuhan pokok di era digital. Berdasarkan data BPS, proporsi individu yang memiliki telepon genggam didominasi rentang usia 15-24 (gen-Z) yang lahir dan tumbuh pada era internet.\nPerubahan cara komunikasi dari tatap muka ke virtual mengubah pola interaksi sosial. Dibanding ruang fisik, gen-z lebih menyukai interaksi pada ruang virtual. Hal itu mengurangi kualitas interaksi sosial secara langsung — dalam satu ruang yang sama, mereka lebih fokus pada ponsel pintar daripada berkomunikasi langsung dengan orang di sekitarnya.\nBerdasarkan observasi tahun 2020, terdapat faktor eksternal dan internal pemicu pergeseran pola interaksi. Pertama, faktor eksternal dari alat canggih seperti ponsel pintar yang menghubungkan komunikasi tanpa tatap muka. Kedua, faktor internal berupa ketergantungan ponsel pintar dan perilaku phubbing.\nPergeseran pola interaksi sosial membuat nilai-nilai budaya seperti tenggang rasa, sopan santun, empati, dan kepedulian sosial menurun. Ungkapan \"mendekatkan yang jauh dan menjauhkan yang dekat\" pada era digital merupakan realitas yang dapat menjadi bahan refleksi.\nOleh karena itu, perlu kesadaran bersama untuk memanfaatkan ponsel pintar secara bijak tanpa mengabaikan interaksi sosial dalam ruang fisik.",
+    source:"Artikel ilmiah \"Pergeseran Pola Interaksi Sosial\", Iva St Syahrah dkk & data BPS.",
+    questions:[
+      {type:"mc", skill:"tekstual", q:"Apa makna kata diunduh dalam teks tersebut?", opts:{A:"diakses dengan internet",B:"diambil dari internet",C:"diakses dari aplikasi",D:"dikontrol dari aplikasi",E:"dibuat dari aplikasi"}, correct:"B", why:"Makna baku 'unduh/download' = mengambil (menyimpan) data dari internet ke perangkat.", low_confidence:true},
+      {type:"mc", skill:"inferensial", q:"Manakah gagasan yang mendukung bahwa ponsel pintar menimbulkan pergeseran pola komunikasi?", opts:{A:"Berkembangnya ponsel pintar mengubah interaksi sosial",B:"Gen-Z cenderung menyukai interaksi dalam ruang fisik",C:"Ponsel pintar membuat gen-Z berfokus pada ruang fisik",D:"Interaksi virtual membuat interaksi langsung berkurang",E:"Perubahan interaksi sosial adalah tantangan gen-Z"}, correct:"D", why:"Teks eksplisit: interaksi virtual 'mengurangi kualitas interaksi sosial secara langsung'."},
+      {type:"mc", skill:"inferensial", q:"Hubungan makna antara paragraf tiga dan paragraf empat adalah ...", opts:{A:"Paragraf tiga merupakan akibat dari faktor-faktor pada paragraf empat",B:"Paragraf tiga merupakan sebab dari faktor-faktor pada paragraf empat",C:"Paragraf empat memperkuat persoalan yang dipaparkan pada paragraf tiga",D:"Paragraf empat merupakan rincian dari persoalan pada paragraf tiga",E:"Paragraf empat memperjelas gagasan yang ditunjukkan pada paragraf tiga"}, correct:"D", why:"Paragraf tiga menyebut 'faktor eksternal dan internal' secara umum; paragraf empat merincinya satu per satu ('Pertama...Kedua...').", low_confidence:true},
+      {type:"mc", skill:"evaluasi", q:"\"Penggunaan ponsel pintar yang tidak bijak berdampak pada penurunan interaksi sosial dan nilai-nilai budaya.\" Kalimat tersebut dapat menjadi kesimpulan yang sesuai dari teks tersebut karena ....", opts:{A:"mewakili isi teks tentang dampak penggunaan ponsel pintar serta menegaskan agar bijak menggunakannya",B:"menegaskan pernyataan dalam teks tentang dampak penggunaan ponsel pintar bagi penggunanya yang bijak",C:"mewakili keseluruhan isi teks tentang perubahan nilai-nilai budaya akibat frekuensi penggunaan ponsel pintar",D:"menegaskan pernyataan dalam teks bahwa memanfaatkan ponsel pintar secara bijak adalah tanggung jawab individu",E:"mewakili keseluruhan isi teks tentang faktor yang berpengaruh terhadap penurunan interaksi sosial dan nilai budaya"}, correct:"A", why:"Kesimpulan itu memuat dua unsur inti teks: dampak negatif dan ajakan bijak menggunakan ponsel pintar."}
+    ]
+  },
+  {
+    id:"meratus", region:"Pegunungan Meratus", title:"Roh Meratus", isFiction:true,
+    text:"..............\nKami kembali berjalan pulang. Kondisiku sudah sepenuhnya normal. Tetua melangkah di depanku. Tak kusangka, dalam keadaan kritis ternyata kami telah sangat jauh memasuki belantara. Sinar matahari bahkan hampir tak bisa menembus ke bawah.\nAku merasa asing di tempat ini. Pohon-pohon yang berlumut itu, sulur-sulur yang bergantungan, semak-semak yang rimbun itu. Oh... ternyata belantara ini adalah tempat menakjubkan. Bayangkan, di lumut batang pohon itu udang-udang kecil berloncatan lincah. Belum pernah aku melihat udang hidup di batang pohon!\n\"Kau tahu anak muda, tempat ini merasa terancam dengan keberadaan...\" tetua menghentikan langkahnya dan mengambil sesuatu dalam butah. \"Roh Meratus meniupkan wisa ke tubuh kalian, sayang kawan-kawanmu yang lain terlambat,\" sambungnya kemudian melemparkan gulungan kertas yang diambil dari butah. Sigap kutangkap gulungan itu.\n\"Itu peta yang kuambil dari ranselmu. Ternyata kalian memasang patok-patok dan memberi tanda pohon-pohon besar untuk ditebang. Dan perlu kau ketahui anak muda, tempat ini juga termasuk wilayah yang akan kalian pasangi patok-patok itu,\" katanya dingin.\nPerlahan kubuka gulungan peta di tanganku. Dari peta terlihat jelas, pekerjaan kami tinggal sedikit lagi. Jika saja semuanya lancar, maka kami akan sampai di tempat ini dan selesailah kontrak kerja kami. Pohon-pohon ini, sulur-sulur ini, lumut-lumut ini, udang-udang ini...akan bagaimana?\n\"Tetua, izinkan aku tinggal di sini dan bersama kaummu menjaga tempat ini...\" Akhirnya setelah lama hanya diam, aku menatap mata tetua mantap.",
+    author:"Karya Zaidinoor", glossary:{"Butah":"wadah anyaman rotan/bambu untuk membawa sesuatu", "Wisa":"bisa atau racun"},
+    questions:[
+      {type:"mc", skill:"tekstual", q:"Latar tempat yang tergambar dalam cerita tersebut adalah ....", opts:{A:"sebuah perkampungan penduduk adat",B:"daerah perkotaan yang ramai",C:"pegunungan batu yang tandus",D:"hutan belantara yang lebat",E:"pantai dengan pasir putih"}, correct:"D", why:"Teks: 'belantara', 'pohon-pohon berlumut', 'sulur-sulur', 'semak-semak yang rimbun' — jelas hutan lebat."},
+      {type:"mc", skill:"inferensial", q:"Apa yang menyebabkan konflik dalam kutipan cerpen tersebut?", opts:{A:"Tokoh utama dan kawan-kawan tersesat di tengah hutan belantara",B:"Kawan-kawan tokoh utama mengalami hal buruk karena wisa yang ditiupkan",C:"Tetua menemukan peta dari ransel tokoh utama",D:"Ketua adat tidak menyukai kehadiran orang luar di wilayahnya",E:"Kelompok tokoh utama dianggap mengancam kelestarian hutan"}, correct:"E", why:"Akar konfliknya: rombongan tokoh memasang patok untuk menebang hutan yang justru dijaga Roh Meratus."},
+      {type:"mc", skill:"inferensial", q:"Apa yang akan dilakukan tokoh utama setelah mengalami peristiwa tersebut?", opts:{A:"Meninggalkan pekerjaannya dan bergabung dengan tetua untuk melindungi hutan",B:"Menyelesaikan proyek sesuai rencana agar kontrak kerja tidak batal",C:"Meninggalkan hutan tanpa memberi tahu tetua untuk menghindari konflik",D:"Menyampaikan laporan kepada perusahaan untuk mempercepat pengerahan alat berat",E:"Mencari orang pintar untuk mengusir Roh Meratus yang berada di hutan tersebut"}, correct:"A", why:"Kalimat penutup: 'izinkan aku tinggal di sini dan bersama kaummu menjaga tempat ini' — keputusan eksplisit tokoh."},
+      {type:"tf", skill:"evaluasi", q:"Perubahan sikap tokoh utama ditunjukkan melalui tindakannya di akhir kutipan. Manakah pernyataan yang paling tepat untuk menilai kesesuaian antara karakter tokoh dan tindakannya?",
+        stmts:[
+          {text:"Tindakan tokoh utama sesuai karena ia menunjukkan kepedulian terhadap kelestarian hutan setelah mengalami perubahan pandangan", correct:true},
+          {text:"Tindakan tokoh utama tidak sesuai karena ia telah meninggalkan kewajiban dalam menyelesaikan kontrak kerja", correct:false},
+          {text:"Tindakan tokoh utama sesuai karena ia ingin membuktikan bahwa ia mampu memimpin proyek tanpa menggunakan alat berat", correct:false}
+        ], why:"Keputusan tokoh untuk tinggal & menjaga hutan adalah perubahan sikap positif yang konsisten dengan alur cerita — bukan soal kontrak kerja atau membuktikan kepemimpinan proyek."}
+    ]
+  },
+  {
+    id:"belis", region:"Nusa Tenggara Timur", title:"Tradisi Belis",
+    text:"Belis adalah tradisi di wilayah Indonesia bagian timur seperti Nusa Tenggara Timur, yang secara umum dikenal dengan mas kawin atau mahar. Tradisi ini melambangkan penghormatan kepada wanita dan penyatuan keluarga. Namun, di balik nilainya, belis sering menjadi beban finansial berat bagi pihak laki-laki. Beberapa pihak, terutama para sesepuh desa atau orang-orang tua, kadang terlalu kukuh untuk mempertahankan tradisi dan membuat tekanan dengan nilai yang semakin naik.\nBelis memiliki makna mendalam dan dianggap sebagai bentuk pengakuan atas peran penting seorang perempuan di dalam keluarga. Belis merupakan representasi keseriusan dan komitmen seorang pria untuk membangun keluarga. Proses penyerahan belis tidak hanya dimaknai sebagai pertukaran materi, tetapi juga simbol penyatuan dua komunitas besar. Pada masyarakat Lamaholot, belis diwujudkan dalam bentuk gading gajah atau bala. Uniknya, meskipun belis dari pihak laki-laki, pihak keluarga perempuan memberikan balasan simbolis kepada pihak laki-laki dalam bentuk barang berharga lainnya. Tradisi ini mengajarkan keseimbangan dan saling menghargai.\nMeskipun belis mengandung nilai-nilai positif, tantangannya saat ini adalah menjaga agar tradisi tersebut tidak menjadi beban finansial yang berat. Tuntutan belis yang tinggi sering menjadi sumber tekanan, terutama bagi keluarga laki-laki, hingga bisa berimbas pada kesehatan mental dan memicu ketegangan atau konflik di antara pasangan dan keluarganya. Penundaan pernikahan pun kerap diambil guna memenuhi permintaan belis.",
+    source:"beritakini.co.id, krajan.id (dengan pengubahan)",
+    questions:[
+      {type:"mc", skill:"tekstual", q:"Apa makna kata sesepuh pada teks tersebut?", opts:{A:"keluarga yang dihormati oleh seluruh warga desa",B:"orang yang dituakan atau dijadikan pemimpin",C:"masyarakat yang memiliki peran penting",D:"pengurus atau perangkat desa yang sudah tua",E:"laki-laki yang sudah menikah dan memiliki anak"}, correct:"B", why:"'Sesepuh' = tokoh yang dituakan/dihormati sebagai figur pemimpin adat/desa."},
+      {type:"mc", skill:"inferensial", q:"Tradisi belis memiliki banyak nilai positif. Manakah gagasan penjelas yang mendukung gagasan pokok tersebut?", opts:{A:"Jumlah belis ditentukan secara sepihak oleh keluarga perempuan.",B:"Belis merupakan simbol keseriusan dan ketulusan dari pihak perempuan.",C:"Balasan dari keluarga perempuan biasanya permintaan dari pihak laki-laki.",D:"Belis menjadi wahana penghormatan dan juga penyatuan kedua pihak keluarga.",E:"Belis harus berupa gading gajah dan tidak bisa digantikan dengan benda lain."}, correct:"D", why:"Sesuai teks: belis = 'simbol penyatuan dua komunitas besar' dan bentuk penghormatan kepada wanita."},
+      {type:"mc", skill:"inferensial", q:"Bagaimana hubungan makna antara paragraf kedua dan ketiga pada teks tersebut?", opts:{A:"Paragraf kedua mempertentangkan mengenai pelestarian tradisi belis beserta contohnya di paragraf ketiga.",B:"Paragraf kedua memberikan penjelasan alasan tradisi belis yang digambarkan perlu dipertahankan di paragraf ketiga.",C:"Paragraf ketiga memberikan perbandingan penerapan tradisi belis di beberapa daerah yang dijelaskan di paragraf kedua.",D:"Paragraf ketiga menjelaskan tata laksana tradisi belis berdasarkan filosofinya seperti yang diurakan di paragraf kedua.",E:"Paragraf ketiga memaparkan dampak negatif tradisi belis, meskipun maknanya baik seperti yang dijelaskan di paragraf kedua."}, correct:"E", why:"Paragraf 2 memuat makna positif belis; paragraf 3 dibuka dengan 'Meskipun... positif, tantangannya...' — kontras nilai baik vs dampak buruk."},
+      {type:"mc", skill:"evaluasi", q:"\"Dengan demikian, perlu untuk memikirkan ulang makna belis dan menetapkan cara ataupun perhitungan besaran belis yang lebih fleksibel.\" Kalimat tersebut dapat menjadi kesimpulan yang sesuai teks argumentasi tersebut karena ....", opts:{A:"menekankan pentingnya menjaga tradisi belis agar tidak hilang ditelan zaman",B:"mengusulkan agar tradisi belis dihapuskan sepenuhnya demi kesejahteraan keluarga",C:"menegaskan bahwa belis adalah pertukaran materi semata dan tidak memiliki makna lain",D:"merangkum masalah utama yang ditimbulkan oleh belis yang kaku, yaitu konflik dan tekanan",E:"menyimpulkan solusi konkret untuk masalah yang dibahas, yaitu beban finansial akibat belis"}, correct:"E", why:"Kalimat itu mengusulkan solusi (perhitungan lebih fleksibel) untuk masalah beban finansial yang sudah dipaparkan."}
+    ]
+  }
+];
+
+const SKILL_LABEL = {tekstual:"Pemahaman Tekstual", inferensial:"Pemahaman Inferensial", evaluasi:"Evaluasi & Apresiasi"};
+const SKILL_COLOR = {tekstual:"#6FA287", inferensial:"#C99A44", evaluasi:"#C1543D"};
+const REASONS = [
+  {id:"konsep", label:"Belum paham konsepnya"},
+  {id:"bacaan", label:"Salah baca soal / teks"},
+  {id:"terburu", label:"Terburu-buru / kurang teliti"},
+  {id:"kecoh", label:"Terkecoh opsi lain"}
+];
+const RANKS = [
+  {name:"Perintis", min:0},
+  {name:"Penjelajah", min:100},
+  {name:"Pemandu", min:200},
+  {name:"Ahli Peta", min:300},
+  {name:"Siap TKA", min:400}
+];
+const XP_MC = 15, XP_TF_PER = 5;
+
+/* =========================================================
+   STATE + PERSISTENCE
+   ========================================================= */
+/* =========================================================
+   GOOGLE SHEETS — cloud persistence
+   ---------------------------------------------------------
+   Paste your Google Apps Script Web App URL into SHEETS_API_URL.
+   The app also keeps a local fallback so progress is not lost offline.
+   ========================================================= */
+const SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbxUUj5_QAP7MWIJ5gHyv8CjfF8cotOrqas6DipuXLuDBZJvUoRovA-fPkGwcUHAXnW5/exec";
+
+const USER_ID_KEY = "reading_room_user_id";
+const LOCAL_PROGRESS_KEY = "reading_room_progress";
+
+function getUserId(){
+  let id = localStorage.getItem(USER_ID_KEY);
+  if(!id){
+    id = "RR-" + (crypto.randomUUID ? crypto.randomUUID() : Date.now()+"-"+Math.random().toString(36).slice(2));
+    localStorage.setItem(USER_ID_KEY, id);
+  }
+  return id;
+}
+
+const USER_ID = getUserId();
+
+let progress = { xp:0, answered:{} }; // answered[missionId+'-'+qIdx] = {correct(0..1), skill, reason}
+let view = {screen:"home"};           // screen: home | dashboard | mission | result
+let storageReady = false;
+let cloudSyncing = false;
+
+async function loadProgress(){
+  try{
+    const local = localStorage.getItem(LOCAL_PROGRESS_KEY);
+    if(local) progress = JSON.parse(local);
+  }catch(e){}
+
+  if(!SHEETS_API_URL || SHEETS_API_URL.includes("PASTE_GOOGLE_APPS_SCRIPT")){
+    storageReady = true;
+    render();
+    return;
+  }
+
+  try{
+    cloudSyncing = true;
+    render();
+
+    const url = SHEETS_API_URL + "?action=load&userId=" + encodeURIComponent(USER_ID);
+    const res = await fetch(url, {method:"GET", cache:"no-store"});
+    if(!res.ok) throw new Error("HTTP " + res.status);
+
+    const data = await res.json();
+
+    if(data && data.ok && data.progress){
+      progress = typeof data.progress === "string"
+        ? JSON.parse(data.progress)
+        : data.progress;
+
+      localStorage.setItem(LOCAL_PROGRESS_KEY, JSON.stringify(progress));
+    }
+  }catch(e){
+    console.warn("Google Sheets tidak dapat dimuat. Menggunakan data lokal.", e);
+  }finally{
+    cloudSyncing = false;
+    storageReady = true;
+    render();
+  }
+}
+
+async function saveProgress(){
+  const payload = JSON.stringify(progress);
+
+  // 1. Simpan lokal terlebih dahulu sebagai backup.
+  try{
+    localStorage.setItem(LOCAL_PROGRESS_KEY, payload);
+  }catch(e){}
+
+  // 2. Sinkronkan ke Google Sheets.
+  if(!SHEETS_API_URL || SHEETS_API_URL.includes("PASTE_GOOGLE_APPS_SCRIPT")){
+    return;
+  }
+
+  cloudSyncing = true;
+  render();
+
+  try{
+    // no-cors membuat POST tetap terkirim dari static hosting.
+    await fetch(SHEETS_API_URL, {
+      method:"POST",
+      mode:"no-cors",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({
+        action:"save",
+        userId:USER_ID,
+        progress:progress
+      })
+    });
+  }catch(e){
+    console.warn("Sinkronisasi Google Sheets gagal. Data lokal tetap aman.", e);
+  }finally{
+    cloudSyncing = false;
+    render();
+  }
+}
+
+function xpTotal(){ return progress.xp || 0; }
+function rankFor(xp){
+  let r = RANKS[0];
+  for(const rk of RANKS){ if(xp>=rk.min) r=rk; }
+  return r;
+}
+function nextRank(xp){
+  for(const rk of RANKS){ if(xp<rk.min) return rk; }
+  return null;
+}
+function missionStats(m){
+  let total=0, correct=0, answered=0;
+  m.questions.forEach((q,i)=>{
+    const key=m.id+"-"+i;
+    const a=progress.answered[key];
+    if(q.type==="tf"){ total+=q.stmts.length; }else{ total+=1; }
+    if(a!==undefined){
+      answered++;
+      correct += (q.type==="tf") ? a.correct*q.stmts.length : a.correct;
+    }
+  });
+  return {total, correct, answered, ofN:m.questions.length};
+}
+function skillStats(){
+  const acc={tekstual:{c:0,t:0}, inferensial:{c:0,t:0}, evaluasi:{c:0,t:0}};
+  MISSIONS.forEach(m=>m.questions.forEach((q,i)=>{
+    const key=m.id+"-"+i;
+    const a=progress.answered[key];
+    const weight = q.type==="tf" ? q.stmts.length : 1;
+    if(a!==undefined){
+      acc[q.skill].t += weight;
+      acc[q.skill].c += (q.type==="tf") ? a.correct*q.stmts.length : a.correct;
+    }
+  }));
+  return acc;
+}
+function reasonStats(){
+  const counts={};
+  Object.values(progress.answered).forEach(a=>{ if(a.reason){ counts[a.reason]=(counts[a.reason]||0)+1; } });
+  return counts;
+}
+function weakestSkill(){
+  const s = skillStats();
+  let weakest=null, weakestPct=101;
+  Object.keys(s).forEach(k=>{
+    if(s[k].t>0){ const pct = s[k].c/s[k].t*100; if(pct<weakestPct){weakestPct=pct; weakest=k;} }
+  });
+  return weakest;
+}
+function recommendedMission(){
+  const w = weakestSkill();
+  const candidates = MISSIONS.filter(m=>m.questions.some(q=>q.skill===w));
+  const notMastered = candidates.find(m=>{ const s=missionStats(m); return s.answered<s.total; });
+  return notMastered || candidates[0] || MISSIONS[0];
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+const root = document.getElementById('root');
+
+function render(){
+  if(!storageReady){ root.innerHTML = renderLoading(); return; }
+  if(view.screen==="home") root.innerHTML = renderHome();
+  else if(view.screen==="dashboard") root.innerHTML = renderDashboard();
+  else if(view.screen==="mission") root.innerHTML = renderMission();
+  attachHandlers();
+  renderSyncStatus();
+}
+
+function renderSyncStatus(){
+  let el = document.getElementById("syncStatus");
+  if(!el){
+    el = document.createElement("div");
+    el.id = "syncStatus";
+    el.className = "sync-status";
+    document.body.appendChild(el);
+  }
+
+  if(!SHEETS_API_URL || SHEETS_API_URL.includes("PASTE_GOOGLE_APPS_SCRIPT")){
+    el.textContent = "● Lokal";
+  }else if(cloudSyncing){
+    el.textContent = "↻ Menyinkronkan…";
+  }else{
+    el.textContent = "● Google Sheets";
+  }
+}
+
+function renderLoading(){
+  return `<div style="padding:80px 20px; text-align:center; opacity:0.6; font-size:13px;">Membuka peta perjalanan...</div>`;
+}
+
+function renderHeader(activePage){
+  const rank = rankFor(xpTotal());
+  return `
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark"><span>🧭</span></div>
+      <div class="brand-text">
+        <div class="t1">Reading Room</div>
+        <div class="t2">Jelajah Nusantara</div>
+      </div>
+    </div>
+    <div class="rank-pill">
+      <span class="dot"></span>
+      <span class="mono">${rank.name}</span>
+      <button data-nav="${activePage==='dashboard'?'home':'dashboard'}">${activePage==='dashboard'?'✕':'📊'}</button>
+    </div>
+  </div>`;
+}
+
+function renderHome(){
+  const xp = xpTotal();
+  const rank = rankFor(xp);
+  const nr = nextRank(xp);
+  const pct = nr ? Math.min(100, ((xp-rank.min)/(nr.min-rank.min))*100) : 100;
+  const totalQ = MISSIONS.reduce((s,m)=>s+missionStats(m).total,0);
+  const doneQ = MISSIONS.reduce((s,m)=>s+missionStats(m).answered>0?missionStats(m).answered:0,0);
+  const answeredCount = MISSIONS.reduce((s,m)=>{
+    let a=0; m.questions.forEach((q,i)=>{ if(progress.answered[m.id+"-"+i]!==undefined) a++; }); return s+a;
+  },0);
+  const cardCount = MISSIONS.reduce((s,m)=>s+m.questions.length,0);
+  const masteredCount = MISSIONS.filter(m=>{ const s=missionStats(m); return s.answered===s.ofN && s.correct===s.total; }).length;
+
+  return `
+  ${renderHeader('home')}
+  <div class="hero">
+    <div class="eyebrow">Misi hari ini</div>
+    <h1>Selamat datang kembali di peta.</h1>
+    <div class="sub">Tiap wilayah menyimpan satu teks TKA. Selesaikan misi, kumpulkan XP, dan temukan wilayah mana yang paling perlu kamu jelajahi ulang.</div>
+    <div class="xpbar-row">
+      <span class="lvl">${rank.name}</span>
+      <span class="xpnum mono">${xp} XP${nr? ' · '+(nr.min-xp)+' menuju '+nr.name : ' · level maksimum'}</span>
+    </div>
+    <div class="xpbar"><div class="xpbar-fill" style="width:${pct}%"></div></div>
+    <div class="stat-row">
+      <div class="stat-chip"><div class="n mono">${answeredCount}/${cardCount}</div><div class="l">Soal Dikerjakan</div></div>
+      <div class="stat-chip"><div class="n mono">${masteredCount}/${MISSIONS.length}</div><div class="l">Wilayah Tuntas</div></div>
+      <div class="stat-chip"><div class="n mono">${xp}</div><div class="l">Total XP</div></div>
+    </div>
+  </div>
+
+  <div class="section-label">Rute perjalanan</div>
+  <div class="trail">
+    <div class="trail-line"></div>
+    ${MISSIONS.map((m,idx)=>{
+      const s = missionStats(m);
+      const done = s.answered===s.ofN;
+      const mastered = done && s.correct===s.total;
+      const cls = mastered?'mastered':(done?'done':(s.answered>0?'new':''));
+      const dotContent = mastered?'★':(done?'✓':(idx+1));
+      const badge = mastered? '<span class="node-badge mastered">Tuntas ✦</span>' : (done? '<span class="node-badge done">Selesai</span>' : (s.answered>0 ? '<span class="node-badge">Berlangsung</span>' : ''));
+      return `
+      <div class="node">
+        <button class="node-btn" data-open="${m.id}">
+          <div class="node-dot ${cls}">${dotContent}</div>
+          <div class="node-body">
+            <div class="node-region">${m.region}</div>
+            <div class="node-title">${m.title}</div>
+            <div class="node-meta">
+              <span>${m.ofNLabel || (m.questions.length+' soal')}</span>
+              ${badge}
+            </div>
+          </div>
+        </button>
+      </div>`;
+    }).join('')}
+  </div>
+  <div class="footer-note">Jawaban di modul ini adalah <b>estimasi terbaik</b>, bukan kunci resmi TKA.<br/>Progres tersimpan otomatis di perangkat ini.</div>
+  `;
+}
+
+function renderDashboard(){
+  const s = skillStats();
+  const rs = reasonStats();
+  const w = weakestSkill();
+  const rec = recommendedMission();
+  const totalReasons = Object.values(rs).reduce((a,b)=>a+b,0);
+
+  return `
+  ${renderHeader('dashboard')}
+  <div class="section-label">Peta kekuatan</div>
+  ${Object.keys(SKILL_LABEL).map(k=>{
+    const d=s[k]; const pct = d.t>0 ? Math.round(d.c/d.t*100) : 0;
+    return `
+    <div class="skillbar-wrap">
+      <div class="skillbar-top"><span class="name">${SKILL_LABEL[k]}</span><span class="pct mono">${d.t>0?pct+'%':'—'}</span></div>
+      <div class="skillbar"><div class="skillbar-fill" style="width:${pct}%; background:${SKILL_COLOR[k]}"></div></div>
+    </div>`;
+  }).join('')}
+
+  <div class="callout">
+    ${w ? `<b>Titik lemah saat ini:</b> ${SKILL_LABEL[w]}. Coba misi <b>${rec.title}</b> (${rec.region}) untuk melatih ulang skill ini.` : `Belum ada cukup data — selesaikan beberapa misi dulu supaya peta kekuatanmu mulai terbentuk.`}
+  </div>
+
+  <div class="section-label">Pola kesalahan</div>
+  ${totalReasons===0 ? `<div class="callout">Belum ada catatan kesalahan. Bagus, atau memang belum mulai mengerjakan 😉</div>` :
+    REASONS.map(r=>{
+      const c = rs[r.id]||0;
+      const pct = totalReasons? Math.round(c/totalReasons*100):0;
+      return `<div class="reason-row"><span>${r.label}</span><span class="mono">${c}× ${c?('· '+pct+'%'):''}</span></div>`;
+    }).join('')
+  }
+
+  <div class="section-label">Rekomendasi misi</div>
+  <div class="node" style="padding-left:0;">
+    <button class="node-btn" data-open="${rec.id}">
+      <div class="node-dot new">→</div>
+      <div class="node-body">
+        <div class="node-region">${rec.region}</div>
+        <div class="node-title">${rec.title}</div>
+        <div class="node-meta">${rec.questions.length} soal · fokus ${SKILL_LABEL[w] || 'umum'}</div>
+      </div>
+    </button>
+  </div>
+  <div class="footer-note">Statistik dihitung dari seluruh jawabanmu di modul ini.</div>
+  `;
+}
+
+function renderMission(){
+  const m = MISSIONS.find(x=>x.id===view.missionId);
+  const qi = view.qIndex ?? 0;
+  const q = m.questions[qi];
+  const key = m.id+"-"+qi;
+  const already = progress.answered[key];
+  const showResultScreen = view.showResult;
+
+  if(showResultScreen){
+    const s = missionStats(m);
+    const pct = Math.round(s.correct/s.total*100);
+    const mastered = s.correct===s.total;
+    return `
+    ${renderHeader('mission')}
+    <button class="back-btn" data-nav="home">← Kembali ke peta</button>
+    <div class="result-hero">
+      <div class="big mono">${pct}%</div>
+      <div class="cap">Skor misi "${m.title}"</div>
+    </div>
+    <div class="result-msg">
+      ${mastered
+        ? `Wilayah <b>${m.region}</b> berhasil dikuasai penuh. Semua jawaban benar — lanjut ke wilayah berikutnya!`
+        : `Kamu menyelesaikan misi ini dengan ${s.correct.toFixed ? Math.round(s.correct):s.correct}/${s.total} poin benar. Cek dashboard untuk lihat pola kesalahanmu, lalu balik lagi ke sini kapan pun untuk revenge round.`
+      }
+    </div>
+    <button class="primary-btn" data-nav="dashboard">Lihat peta kekuatan</button>
+    <button class="primary-btn ghost" data-nav="home" style="margin-top:10px;">Kembali ke peta wilayah</button>
+    `;
+  }
+
+  const progressSegs = m.questions.map((qq,i)=>{
+    const k=m.id+"-"+i; const a=progress.answered[k];
+    let cls = i===qi?'active':'';
+    if(a!==undefined){
+      const full = qq.type==='tf' ? a.correct===1 : a.correct===1;
+      cls = full ? 'correct' : 'wrong';
+    }
+    return `<div class="progress-seg ${cls}"></div>`;
+  }).join('');
+
+  return `
+  ${renderHeader('mission')}
+  <button class="back-btn" data-nav="home">← Kembali ke peta</button>
+
+  <div class="passage-card">
+    <div class="passage-region">${m.region}</div>
+    <div class="passage-title">${m.title}${m.isFiction?' <span style="font-size:11px;opacity:.5;font-family:Inter;">· fiksi</span>':''}</div>
+    <div class="passage-text">${m.text.split('\n').map(p=>`<p>${p}</p>`).join('')}</div>
+    ${m.author?`<div style="font-size:12px;margin-top:8px;opacity:.6;">${m.author}</div>`:''}
+    ${m.glossary?`<div class="glossary">${Object.entries(m.glossary).map(([k,v])=>`<div><b>${k}:</b> ${v}</div>`).join('')}</div>`:''}
+    ${m.source?`<div class="passage-source">Sumber: ${m.source}</div>`:''}
+  </div>
+
+  <div class="progress-track">${progressSegs}</div>
+
+  <div class="qcard">
+    <div class="qmeta">Soal ${qi+1} dari ${m.questions.length} · ${SKILL_LABEL[q.skill]}</div>
+    <div class="qtext">${q.q}</div>
+    ${renderQuestionBody(q, key, already)}
+  </div>
+  `;
+}
+
+function renderQuestionBody(q, key, already){
+  const answered = already !== undefined;
+
+  if(q.type==="mc"){
+    const picked = view.picked;
+    const optsHtml = Object.entries(q.opts).map(([letter,text])=>{
+      let cls='opt';
+      if(answered){
+        if(letter===q.correct) cls+=' correct';
+        else if(letter===already.picked) cls+=' wrong';
+      } else if(picked===letter){
+        cls+=' selected';
+      }
+      return `<div class="${cls}" data-opt="${letter}"><div class="lab">${letter}</div><div>${text}</div></div>`;
+    }).join('');
+
+    let feedbackHtml = '';
+    if(answered){
+      const ok = already.correct===1;
+      feedbackHtml = `
+      <div class="feedback ${ok?'ok':'no'}">
+        <div class="ft-title">${ok?'✓ Benar':'✕ Kurang tepat'}</div>
+        ${q.why}${q.low_confidence?' <i>(catatan: estimasi jawaban, bukan kunci resmi)</i>':''}
+      </div>`;
+      if(!ok && !already.reason){
+        feedbackHtml += renderReasonPicker(key);
+      }
+    }
+
+    const canSubmit = !answered && picked;
+    return `
+      ${optsHtml}
+      ${!answered ? `<button class="primary-btn" id="submitBtn" ${canSubmit?'':'disabled'}>Kunci jawaban</button>` : ''}
+      ${feedbackHtml}
+      ${answered ? renderNextButton(key) : ''}
+    `;
+  }
+
+  if(q.type==="tf"){
+    const localAns = view.tfAnswers || {};
+    const rows = q.stmts.map((st,i)=>{
+      let userVal = answered ? already.stmtAnswers[i] : localAns[i];
+      const showCheck = answered;
+      const trueActive = userVal===true, falseActive = userVal===false;
+      let trueCls='tf-btn sel-true'+(trueActive?' active':'');
+      let falseCls='tf-btn sel-false'+(falseActive?' active':'');
+      if(showCheck){
+        if(st.correct===true) trueCls+= trueActive? ' right':' miss';
+        if(st.correct===false) falseCls+= falseActive? ' right':' miss';
+      }
+      return `<tr>
+        <td class="tf-stmt">${st.text}</td>
+        <td class="tf-toggle">
+          <button class="${trueCls}" data-tf="${i}" data-val="true" ${answered?'disabled':''}>Benar</button>
+          <button class="${falseCls}" data-tf="${i}" data-val="false" ${answered?'disabled':''}>Salah</button>
+        </td>
+      </tr>`;
+    }).join('');
+
+    const allPicked = q.stmts.every((st,i)=> (localAns[i]!==undefined));
+    let feedbackHtml='';
+    if(answered){
+      const ok = already.correct===1;
+      feedbackHtml = `
+      <div class="feedback ${ok?'ok':'no'}">
+        <div class="ft-title">${ok?'✓ Semua pernyataan tepat':'✕ Ada pernyataan yang belum tepat'}</div>
+        ${q.why}${q.low_confidence?' <i>(catatan: estimasi jawaban, bukan kunci resmi)</i>':''}
+      </div>`;
+      if(!ok && !already.reason){ feedbackHtml += renderReasonPicker(key); }
+    }
+    return `
+      <table class="tf-table">${rows}</table>
+      ${!answered ? `<button class="primary-btn" id="submitBtnTF" ${allPicked?'':'disabled'}>Kunci jawaban</button>` : ''}
+      ${feedbackHtml}
+      ${answered ? renderNextButton(key) : ''}
+    `;
+  }
+}
+
+function renderReasonPicker(key){
+  return `
+  <div style="margin-top:10px;">
+    <div style="font-size:12px; opacity:0.75; margin-bottom:2px;">Kenapa menurutmu ini bisa salah?</div>
+    <div class="reason-grid">
+      ${REASONS.map(r=>`<button class="reason-btn" data-reason="${r.id}" data-key="${key}">${r.label}</button>`).join('')}
+    </div>
+  </div>`;
+}
+
+function renderNextButton(key){
+  const m = MISSIONS.find(x=>x.id===view.missionId);
+  const isLast = view.qIndex === m.questions.length-1;
+  const already = progress.answered[key];
+  const needsReason = already && already.correct!==1 && !already.reason;
+  return `<button class="primary-btn" id="nextBtn" style="margin-top:14px;" ${needsReason?'disabled':''}>${isLast?'Lihat hasil misi':'Soal berikutnya →'}</button>`;
+}
+
+/* =========================================================
+   EVENT HANDLING
+   ========================================================= */
+function attachHandlers(){
+  root.querySelectorAll('[data-nav]').forEach(el=>{
+    el.onclick = ()=>{ view = {screen: el.dataset.nav}; render(); };
+  });
+  root.querySelectorAll('[data-open]').forEach(el=>{
+    el.onclick = ()=>{ view = {screen:"mission", missionId:el.dataset.open, qIndex:0}; render(); };
+  });
+
+  // MC option select
+  root.querySelectorAll('.opt').forEach(el=>{
+    el.onclick = ()=>{
+      const m = MISSIONS.find(x=>x.id===view.missionId);
+      const qi = view.qIndex;
+      const key = m.id+"-"+qi;
+      if(progress.answered[key]!==undefined) return;
+      view.picked = el.dataset.opt;
+      render();
+    };
+  });
+
+  const submitBtn = document.getElementById('submitBtn');
+  if(submitBtn){
+    submitBtn.onclick = ()=>{
+      const m = MISSIONS.find(x=>x.id===view.missionId);
+      const qi = view.qIndex; const q = m.questions[qi]; const key=m.id+"-"+qi;
+      const correct = view.picked===q.correct ? 1 : 0;
+      progress.answered[key] = {correct, picked:view.picked, skill:q.skill, reason:null};
+      progress.xp = xpTotal() + (correct? XP_MC : 0);
+      view.picked=null;
+      saveProgress(); render();
+    };
+  }
+
+  const submitBtnTF = document.getElementById('submitBtnTF');
+  if(submitBtnTF){
+    submitBtnTF.onclick = ()=>{
+      const m = MISSIONS.find(x=>x.id===view.missionId);
+      const qi = view.qIndex; const q = m.questions[qi]; const key=m.id+"-"+qi;
+      const stmtAnswers = q.stmts.map((st,i)=> view.tfAnswers[i]);
+      let numCorrect=0;
+      q.stmts.forEach((st,i)=>{ if(stmtAnswers[i]===st.correct) numCorrect++; });
+      const ratio = numCorrect/q.stmts.length;
+      progress.answered[key] = {correct:ratio, stmtAnswers, skill:q.skill, reason:null};
+      progress.xp = xpTotal() + Math.round(ratio*q.stmts.length*XP_TF_PER);
+      view.tfAnswers={};
+      saveProgress(); render();
+    };
+  }
+
+  root.querySelectorAll('[data-tf]').forEach(el=>{
+    el.onclick = ()=>{
+      if(!view.tfAnswers) view.tfAnswers={};
+      const idx = el.dataset.tf;
+      view.tfAnswers[idx] = el.dataset.val === 'true';
+      render();
+    };
+  });
+
+  root.querySelectorAll('[data-reason]').forEach(el=>{
+    el.onclick = ()=>{
+      const key = el.dataset.key;
+      progress.answered[key].reason = el.dataset.reason;
+      saveProgress(); render();
+    };
+  });
+
+  const nextBtn = document.getElementById('nextBtn');
+  if(nextBtn){
+    nextBtn.onclick = ()=>{
+      const m = MISSIONS.find(x=>x.id===view.missionId);
+      if(view.qIndex === m.questions.length-1){
+        view.showResult = true;
+      } else {
+        view.qIndex += 1;
+      }
+      render();
+    };
+  }
+}
+
+loadProgress();
+</script>
+</body>
+</html>
